@@ -1,5 +1,9 @@
 # Data-Structures-and-Algorithm---III
 
+<img width="1212" height="756" alt="Screenshot 2026-12-11 at 3 44 57 AM" src="https://github.com/user-attachments/assets/8a268676-35f6-4ddb-a0db-9e407a52d8bf" />
+<img width="1213" height="764" alt="Screenshot 2026-12-11 at 3 44 22 AM" src="https://github.com/user-attachments/assets/06973152-391e-4d15-bd6e-905f92bfb141" />
+<img width="1214" height="756" alt="Screenshot 2026-12-11 at 3 44 33 AM" src="https://github.com/user-attachments/assets/4006fe7f-7fc3-4afb-8280-c0f6287ef650" />
+<img width="1210" height="749" alt="Screenshot 2026-12-11 at 3 45 24 AM" src="https://github.com/user-attachments/assets/923f29e5-6395-42ef-9238-630e4c3596a8" />
 ## Product Catalog Prefix Search Using Trie Data Structure
 
 A beginner-friendly, well-structured Data Structures & Algorithms (DSA) project demonstrating fast **prefix-based product search and autocomplete** using a **Trie (Prefix Tree)**.
