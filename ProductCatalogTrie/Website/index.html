@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrieSearch — Product Catalog Prefix Search</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">T</div>
+                <div>
+                    <span class="brand-name">TrieSearch</span>
+                    <span class="brand-tag">DSA Prefix Tree Demo</span>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="#search-section">Search</a>
+                <a href="#catalog-section">Catalog</a>
+                <a href="#about-trie">About Trie</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Hero & Live Prefix Search -->
+        <section id="search-section" class="hero-section">
+            <div class="hero-header">
+                <span class="pill-badge">Data Structures &amp; Algorithms</span>
+                <h1>Product Catalog Prefix Search</h1>
+                <p class="hero-subtitle">
+                    Interactive demonstration of a <strong>Trie (Prefix Tree)</strong> for real-time product autocomplete,
+                    exact lookup, and search-cost analysis.
+                </p>
+            </div>
+
+            <!-- Live Autocomplete Search Bar -->
+            <div class="search-wrapper">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                        type="text"
+                        id="prefixInput"
+                        placeholder="Search products by prefix (try 'app', 'sam', 'sony', 'log')..."
+                        autocomplete="off"
+                        aria-label="Search products by prefix"
+                    >
+                    <button id="clearSearchBtn" class="clear-btn hidden" type="button" aria-label="Clear search">Clear</button>
+                </div>
+                <ul id="autocompleteList" class="autocomplete-dropdown hidden" role="listbox"></ul>
+            </div>
+
+            <div class="quick-prefixes">
+                <span>Try:</span>
+                <button type="button" class="chip" data-prefix="app">app</button>
+                <button type="button" class="chip" data-prefix="sam">sam</button>
+                <button type="button" class="chip" data-prefix="sony">sony</button>
+                <button type="button" class="chip" data-prefix="nike">nike</button>
+                <button type="button" class="chip" data-prefix="xyz">xyz</button>
+            </div>
+        </section>
+
+        <!-- Statistics Dashboard -->
+        <section class="stats-grid" aria-label="Trie Statistics Dashboard">
+            <div class="stat-card">
+                <span class="stat-label">Total Products</span>
+                <strong id="statTotalProducts" class="stat-value">0</strong>
+                <span class="stat-note">Unique items in Trie</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Total Trie Nodes</span>
+                <strong id="statTotalNodes" class="stat-value">0</strong>
+                <span class="stat-note">Shared prefix memory</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Characters Traversed</span>
+                <strong id="statSearchCost" class="stat-value">0</strong>
+                <span class="stat-note">Last search cost</span>
+            </div>
+            <div class="stat-card stat-card-accent">
+                <span class="stat-label">Matching Products</span>
+                <strong id="statMatchingProducts" class="stat-value">0</strong>
+                <span class="stat-note">Current results</span>
+            </div>
+        </section>
+
+        <!-- Interactive Tools: Add Product & Exact Search -->
+        <section class="tools-grid">
+            <!-- Add Product Card -->
+            <div class="panel-card">
+                <h2>Add Product</h2>
+                <p class="panel-desc">Insert a new product into the Trie. Duplicates are automatically prevented.</p>
+                <form id="addProductForm" class="inline-form">
+                    <input
+                        type="text"
+                        id="newProductInput"
+                        placeholder="e.g. Apple MacBook Pro M3"
+                        aria-label="New product name"
+                    >
+                    <button type="submit" class="btn-primary">Add Product</button>
+                </form>
+                <p id="addProductFeedback" class="feedback-msg" aria-live="polite"></p>
+            </div>
+
+            <!-- Exact Search Card -->
+            <div class="panel-card">
+                <h2>Exact Search</h2>
+                <p class="panel-desc">Verify whether a full product name exists in the Trie (case-insensitive).</p>
+                <form id="exactSearchForm" class="inline-form">
+                    <input
+                        type="text"
+                        id="exactSearchInput"
+                        placeholder="e.g. Apple iPhone 15"
+                        aria-label="Exact product name"
+                    >
+                    <button type="submit" class="btn-secondary">Check Exact</button>
+                </form>
+                <p id="exactSearchFeedback" class="feedback-msg" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <!-- Product Catalogue -->
+        <section id="catalog-section" class="catalog-section">
+            <div class="section-header">
+                <div>
+                    <h2>Product Catalogue</h2>
+                    <p id="catalogSubtitle" class="section-subtitle">Showing all 30 products stored in the Trie</p>
+                </div>
+            </div>
+            <div id="productGrid" class="product-grid"></div>
+        </section>
+
+        <!-- About Trie & Visual Representation -->
+        <section id="about-trie" class="about-section">
+            <div class="about-grid">
+                <div class="about-text">
+                    <span class="pill-badge">How It Works</span>
+                    <h2>About the Trie Data Structure</h2>
+                    <p>
+                        A <strong>Trie</strong> (pronounced <em>"try"</em>, from re<strong>trie</strong>val) is a tree-based
+                        data structure used for efficient string storage and prefix-based searching.
+                    </p>
+                    <p>
+                        Instead of storing each product independently, characters of common prefixes are
+                        <strong>shared along the same path</strong> from the root. Each node maps characters to child nodes,
+                        and an <code>isEndOfWord</code> flag marks where a complete product name ends.
+                    </p>
+
+                    <div class="complexity-box">
+                        <h3>Time &amp; Space Complexity</h3>
+                        <ul>
+                            <li><strong>Insertion:</strong> <code>O(L)</code> — where <code>L</code> is product name length</li>
+                            <li><strong>Exact Search:</strong> <code>O(L)</code> — independent of catalog size</li>
+                            <li><strong>Prefix Search:</strong> <code>O(P + V)</code> — prefix length <code>P</code> + subtree nodes visited <code>V</code></li>
+                            <li><strong>Space Complexity:</strong> <code>O(T)</code> — total Trie nodes across all products</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Visual Representation: APPLE, APPLICATION, APPLY -->
+                <div class="trie-diagram-card">
+                    <h3>Visual Trie Example</h3>
+                    <p class="diagram-caption">
+                        Words stored: <strong>APPLE</strong>, <strong>APPLICATION</strong>, <strong>APPLY</strong>
+                        (shared prefix <code>A → P → P → L</code>)
+                    </p>
+                    <div class="svg-container">
+                        <svg viewBox="0 0 460 410" class="trie-svg" role="img" aria-label="Trie diagram for APPLE, APPLICATION, and APPLY">
+                            <!-- Edges -->
+                            <g stroke="#94a3b8" stroke-width="2" fill="none">
+                                <!-- Root -> A -> P -> P -> L -->
+                                <line x1="230" y1="30" x2="230" y2="75" />
+                                <line x1="230" y1="75" x2="230" y2="120" />
+                                <line x1="230" y1="120" x2="230" y2="165" />
+                                <line x1="230" y1="165" x2="230" y2="210" />
+                                <!-- L branches to E, I, Y -->
+                                <line x1="230" y1="210" x2="90" y2="265" />
+                                <line x1="230" y1="210" x2="230" y2="265" />
+                                <line x1="230" y1="210" x2="370" y2="265" />
+                                <!-- I -> C -> A -> T -> I -> O -> N -->
+                                <line x1="230" y1="265" x2="230" y2="305" />
+                                <line x1="230" y1="305" x2="230" y2="345" />
+                                <line x1="230" y1="345" x2="285" y2="345" />
+                                <line x1="285" y1="345" x2="340" y2="345" />
+                                <line x1="340" y1="345" x2="395" y2="345" />
+                                <line x1="395" y1="345" x2="395" y2="385" />
+                            </g>
+
+                            <!-- Root Node -->
+                            <circle cx="230" cy="30" r="16" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+                            <text x="230" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">ROOT</text>
+
+                            <!-- Shared Prefix: A -> P -> P -> L -->
+                            <circle cx="230" cy="75" r="14" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+                            <text x="230" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">A</text>
+
+                            <circle cx="230" cy="120" r="14" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+                            <text x="230" y="125" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">P</text>
+
+                            <circle cx="230" cy="165" r="14" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+                            <text x="230" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">P</text>
+
+                            <circle cx="230" cy="210" r="14" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+                            <text x="230" y="215" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">L</text>
+
+                            <!-- Branch 1: E (APPLE*) -->
+                            <circle cx="90" cy="265" r="15" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+                            <text x="90" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">E</text>
+                            <text x="90" y="298" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">APPLE ✓</text>
+
+                            <!-- Branch 2: I -> C -> A -> T -> I -> O -> N (APPLICATION*) -->
+                            <circle cx="230" cy="265" r="14" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+                            <text x="230" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">I</text>
+
+                            <circle cx="230" cy="305" r="14" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+                            <text x="230" y="310" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">C</text>
+
+                            <circle cx="230" cy="345" r="14" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+                            <text x="230" y="350" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">A</text>
+
+                            <circle cx="285" cy="345" r="14" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+                            <text x="285" y="350" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">T</text>
+
+                            <circle cx="340" cy="345" r="14" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+                            <text x="340" y="350" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">I</text>
+
+                            <circle cx="395" cy="345" r="14" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+                            <text x="395" y="350" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">O</text>
+
+                            <circle cx="395" cy="385" r="15" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+                            <text x="395" y="390" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">N</text>
+                            <text x="320" y="390" text-anchor="end" font-size="11" font-weight="700" fill="#1d4ed8">APPLICATION ✓</text>
+
+                            <!-- Branch 3: Y (APPLY*) -->
+                            <circle cx="370" cy="265" r="15" fill="#2563eb" stroke="#1d4ed8" stroke-width="2" />
+                            <text x="370" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Y</text>
+                            <text x="370" y="298" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">APPLY ✓</text>
+                        </svg>
+                    </div>
+                    <div class="diagram-legend">
+                        <span class="legend-item"><span class="dot dot-shared"></span> Shared Prefix Node</span>
+                        <span class="legend-item"><span class="dot dot-end"></span> End of Word (<code>isEndOfWord = true</code>)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>TrieSearch — Product Catalog Prefix Search using Trie Data Structure (Java DSA + Interactive Web Demo)</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
